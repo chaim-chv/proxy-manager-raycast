@@ -90,17 +90,17 @@ tail -f ~/Library/Application\ Support/ProxyManager/integration-audit.jsonl
 
 ## Development
 
-This folder is the extension as the Store receives it. The [source repository](https://github.com/chaim-chv/proxy-manager-raycast) also holds the tests, the design notes, the agent skills and the icon/screenshot scripts; its [AGENTS.md](https://github.com/chaim-chv/proxy-manager-raycast/blob/main/AGENTS.md) is the working guide, and the protocol reference lives in [docs/control-protocol.md](https://github.com/chaim-chv/proxy-manager-raycast/blob/main/docs/control-protocol.md).
+The [source repository](https://github.com/chaim-chv/proxy-manager-raycast) also holds the tests, the design notes, the agent skills and the icon/screenshot scripts; its [AGENTS.md](https://github.com/chaim-chv/proxy-manager-raycast/blob/main/AGENTS.md) is the working guide, and the protocol reference lives in [docs/control-protocol.md](https://github.com/chaim-chv/proxy-manager-raycast/blob/main/docs/control-protocol.md).
 
 ```bash
 bun install
 bun run dev        # watcher + import into Raycast
 bun run build      # distribution build + type check
 bun run lint       # manifest, icon, ESLint, Prettier
-bun test           # unit tests, when the tests folder is present
+bun test           # unit tests
 ```
 
-`package-lock.json` is committed because the Store's CI installs with npm; development uses bun.
+The Store copy is generated, not published from here: `node scripts/make-store-copy.mjs`, then `bunx ray publish` from `.store-copy/proxy-manager`. `package-lock.json` is committed because the Store's CI installs with npm; development uses bun.
 
 ## License
 

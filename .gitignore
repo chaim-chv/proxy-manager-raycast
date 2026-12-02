@@ -5,3 +5,4 @@ raycast-env.d.ts
 .raycast-types/
 *.log
 .DS_Store
+.store-copy/

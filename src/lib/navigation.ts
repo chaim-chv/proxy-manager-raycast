@@ -1,4 +1,5 @@
 import { launchCommand, LaunchType, open } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import * as api from "./api";
 import { isProxyManagerError } from "./control";
 import { appPath } from "./preferences";
@@ -60,9 +61,17 @@ export async function goToCommand(
   name: "add-target" | "explain-host" | "app-routing" | "toggle-routing" | "index",
   args?: { host?: string },
 ): Promise<void> {
-  await launchCommand({
-    name,
-    type: LaunchType.UserInitiated,
-    ...(args ? { arguments: args } : {}),
-  });
+  try {
+    await launchCommand({
+      name,
+      type: LaunchType.UserInitiated,
+      ...(args ? { arguments: args } : {}),
+    });
+  } catch (error) {
+    // The target command can be disabled in Raycast; say so instead of failing silently.
+    await showFailureToast(error, {
+      title: "Couldn't open the command",
+      message: "Enable it in Raycast Settings → Extensions → Proxy Manager.",
+    });
+  }
 }

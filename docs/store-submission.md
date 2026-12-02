@@ -34,22 +34,33 @@ How submissions actually work, and what this repo still needs. Source of truth:
 ## What actually gets published
 
 `ray publish` copies the **working folder verbatim** — no `.gitignore`, no
-manifest `files` filtering. This repo also holds dev-only material (`.agents/`,
-`docs/`, `scripts/`, `tests/`, `AGENTS.md`, `THIRD-PARTY-NOTICES.md`), and the
-first submission carried all of it into `extensions/proxy-manager/`.
+manifest `files` filtering. That is why the Store copy is generated, never
+published from the repo root: the first submission carried this repo's tests,
+docs, scripts, a stray `src/.DS_Store` and a README section about our bun
+workflow into `extensions/proxy-manager/` (a Store review finding).
+
+```bash
+node scripts/make-store-copy.mjs        # → .store-copy/proxy-manager
+cd .store-copy/proxy-manager
+bunx ray publish
+```
+
+`make-store-copy.mjs` copies only the allowlist below, removes `.DS_Store`,
+keeps the standard `build` / `dev` / `lint` / `fix-lint` scripts in
+`package.json` and strips the `## Development` section from `README.md`. If you
+edit the publish path, keep the script in step — a re-publish from the repo root
+undoes the review fixes.
 
 Only these belong in the Store folder:
 
 ```
-package.json  package-lock.json  tsconfig.json  .eslintrc.json  .prettierrc
-README.md  CHANGELOG.md  LICENSE
+package.json  package-lock.json  tsconfig.json  eslint.config.js  .prettierrc
+README.md  CHANGELOG.md
 assets/  metadata/  src/
 ```
 
-Either publish from a pruned copy, or delete the extras in the PR branch after
-publishing — the first PR (`raycast/extensions#32837`) was cleaned that way, and
-a re-publish will bring them back. Deleting them in the branch is safe: the
-branch is a copy, not this repo.
+No per-extension `LICENSE`: the Store repository's MIT license covers every
+extension, and `package.json` keeps the `license` field.
 
 ## Required in the PR
 
@@ -77,24 +88,27 @@ routing is doing, how an app is routed, and why a host is routed that way.
 | `2-app-routing.png` | App Routing | `This App` with its effective mode, plus the rule list |
 | `3-explain-host-routing.png` | Explain Host Routing | Decision, matched wildcard, app context, and the fix as the primary action |
 
-Both are 2000×1250 PNG on the same background. To reproduce or replace one:
+All three are 2000×1250 PNG on the same background, taken with Raycast's
+built-in **Capture Window** command (core Raycast extension). Capture Window
+hides development-only elements — notably the laptop badge that `screencapture`
+keeps next to the command name in the footer, which is itself a review finding.
+It also produces the 2000×1250 canvas, so there is nothing to compose.
 
 ```bash
-# 1. open the command (the deeplink argument is URL-encoded JSON)
+# 1. give Capture Window a hotkey (Settings → Extensions → Capture Window), e.g. ⌘⇧⌥M
+# 2. open the command (the deeplink argument is URL-encoded JSON)
 open 'raycast://extensions/chaim-chv/proxy-manager/explain-host?arguments=%7B%22host%22%3A%22api.whatsapp.com%22%7D'
-
-# 2. capture just the Raycast window (no shadow), then compose the canvas
-screencapture -x -o -R <x,y,w,h> /tmp/window.png
-swift scripts/compose-screenshot.swift /tmp/window.png metadata/3-explain-host-routing.png
+# 3. press the hotkey, tick "Save to Metadata", capture
 ```
 
-`scripts/compose-screenshot.swift` draws the store canvas: a deep gradient, a
-faint glow, and the window with a soft shadow and rounded corners. Raycast's own
-**Capture Window** command (⌘⇧⌥M with *Save to Metadata*) is the alternative if
-you want the desktop wallpaper behind the window instead.
+Pick the wallpaper once in Capture Window's settings and use it for all three —
+the Store asks for one background across the set. Re-take all three in the same
+session so the theme, sizing and window position match.
 
-Guidelines that still apply: same background for all shots, no secrets, no other
-apps in frame, landscape 2000×1250.
+`scripts/compose-screenshot.swift` still exists for composing a raw window
+capture onto the gradient canvas, but it is not part of the Store flow: a raw
+`screencapture` cannot drop the development badge, and Capture Window already
+does the canvas.
 
 ## Naming and copy rules that reviewers enforce
 

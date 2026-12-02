@@ -131,7 +131,8 @@ read when a command opens, and after each mutation. The cost when idle is zero.
 **Not used: `updateCommandMetadata`.** It would put "ON · 12 targets" beside the
 command in root search, but the text persists until the command runs again —
 including after the user flips routing from ProxyManager's own menu bar. A stale
-"ON" is worse than no subtitle, so subtitles stay static and true.
+"ON" is worse than no subtitle. Commands set no manifest `subtitle` either, so
+root search shows the extension name, as the Store requires.
 
 ## Copy
 

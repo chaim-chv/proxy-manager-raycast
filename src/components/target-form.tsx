@@ -1,4 +1,4 @@
-import { Action, ActionPanel, Form, Icon, showHUD } from "@raycast/api";
+import { Action, ActionPanel, Form, Icon, Toast, showHUD, showToast } from "@raycast/api";
 import { useEffect, useRef, useState } from "react";
 import * as api from "../lib/api";
 import { hostFromInput, normalizePattern } from "../lib/host";
@@ -16,12 +16,15 @@ export function TargetForm({
   target,
   initialPattern,
   prefill,
+  navigationTitle,
   onSaved,
 }: {
   target?: Target;
   initialPattern?: string;
   /** Filled in after mount, once the active tab has been read. Never overwrites typing. */
   prefill?: string;
+  /** Only for pushed views; the `add-target` command relies on Raycast's command title. */
+  navigationTitle?: string;
   onSaved?: (kind: "added" | "updated", pattern: string) => void | Promise<void>;
 }) {
   const initial = target?.pattern ?? initialPattern ?? "";
@@ -55,6 +58,7 @@ export function TargetForm({
 
     setError(undefined);
     setBusy(true);
+    let storedNote: string | undefined;
     try {
       if (target) {
         await api.updateTarget(target.id, { pattern: parsed, enabled: values.enabled });
@@ -62,15 +66,17 @@ export function TargetForm({
         const result = await api.addTarget(parsed, values.enabled);
         if (result.pattern !== parsed) {
           // The app canonicalises further; show what it actually stored.
-          await showHUD(`Added ${result.pattern}`);
+          storedNote = `Stored as ${result.pattern}`;
         }
       }
 
-      await showHUD(target ? `Saved ${parsed}` : `${values.enabled ? "Routing" : "Saved"} ${parsed}`);
-
+      const title = target ? `Saved ${parsed}` : `${values.enabled ? "Routing" : "Saved"} ${parsed}`;
       if (keepOpen) {
+        // A HUD closes Raycast; a toast keeps the form open for the next target.
+        await showToast({ style: Toast.Style.Success, title, message: storedNote });
         setPattern("");
       } else {
+        await showHUD(storedNote ? `${title} · ${storedNote}` : title);
         await onSaved?.(target ? "updated" : "added", parsed);
       }
     } catch (submitError) {
@@ -82,7 +88,7 @@ export function TargetForm({
 
   return (
     <Form
-      navigationTitle={editing ? `Edit ${target?.pattern}` : "Add Target"}
+      navigationTitle={navigationTitle}
       actions={
         <ActionPanel>
           <ActionPanel.Section>
@@ -95,7 +101,6 @@ export function TargetForm({
               <Action.SubmitForm<Values>
                 title="Add and Add Another"
                 icon={Icon.Plus}
-                shortcut={{ modifiers: ["cmd", "shift"], key: "enter" }}
                 onSubmit={(values) => submit(values, true)}
               />
             ) : null}

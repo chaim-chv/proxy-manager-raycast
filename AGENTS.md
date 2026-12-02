@@ -114,6 +114,8 @@ metadata/                   Store screenshots (2000×1250)
 CHANGELOG.md                version history the Store shows
 scripts/make-icon.swift     derives the extension icon from the app icon
 scripts/compose-screenshot.swift  composes a window capture onto the Store canvas
+scripts/make-store-copy.mjs builds the folder the Store receives (allowlist, no
+                            dev scripts, no .DS_Store, no README Development)
 ```
 
 ## Conventions
@@ -175,8 +177,12 @@ git tag. Use annotated tags and keep the numbering aligned with ProxyManager's
 git tag -a v0.0.2 -m "v0.0.2 — what changed"
 ```
 
-A **Store** release is different: it is a pull request to `raycast/extensions`
-(`bunx ray publish`), reviewed and merged there. The checklist, the naming rules
+A **Store** release is different: it is a pull request to `raycast/extensions`,
+reviewed and merged there. Never publish from the repo root — `ray publish` copies
+the folder verbatim, dev files included. Generate the Store copy first:
+`node scripts/make-store-copy.mjs`, then `bunx ray publish` from
+`.store-copy/proxy-manager`.
+The checklist, the naming rules
 and the two open blockers (Raycast account handle, API major) live in
 [docs/store-submission.md](docs/store-submission.md). `CHANGELOG.md` is the
 version history the Store shows, so update it in the same commit as the change.
