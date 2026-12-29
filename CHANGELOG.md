@@ -2,6 +2,8 @@
 
 ## [Form Validation and Copy Fixes] - {PR_MERGE_DATE}
 
+- Validate every form as you leave a field, not only on submit, and keep the error
+  visible until the value is valid
 - Shorten the extension description to one sentence
 - Use US English spelling in the README and changelog
 
